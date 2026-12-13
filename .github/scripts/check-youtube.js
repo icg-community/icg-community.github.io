@@ -86,7 +86,16 @@ function getFirstParagraph(description) {
 
 async function main() {
   console.log('Fetching YouTube RSS feed...');
-  const xml = await fetchWithRetry(FEED_URL);
+  let xml;
+  try {
+    xml = await fetchWithRetry(FEED_URL);
+  } catch (err) {
+    // YouTube sometimes refuses the feed request from GitHub's runners.
+    // That is temporary, and the next scheduled run will check again,
+    // so warn and finish successfully instead of failing the workflow.
+    console.error(`Warning: could not fetch the YouTube feed (${err.message}). Skipping this run.`);
+    return;
+  }
   const entries = extractEntries(xml);
   console.log(`Found ${entries.length} videos in feed`);
 
